@@ -54,7 +54,8 @@ BOARD_KERNEL_CMDLINE := \
     hung_task_panic=1 \
     softlockup_panic=1 \
     ignore_loglevel \
-    initcall_debug
+    initcall_debug \
+    bringup_paint
 
 BOARD_BOOTCONFIG := \
     androidboot.hardware=qcom \
