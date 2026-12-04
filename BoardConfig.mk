@@ -52,7 +52,9 @@ BOARD_PREBUILT_DTBOIMAGE := device/xiaomi/sky/prebuilt/dtbo.img
 BOARD_KERNEL_CMDLINE := \
     disable_dma32=on \
     hung_task_panic=1 \
-    softlockup_panic=1
+    softlockup_panic=1 \
+    ignore_loglevel \
+    initcall_debug
 
 BOARD_BOOTCONFIG := \
     androidboot.hardware=qcom \
