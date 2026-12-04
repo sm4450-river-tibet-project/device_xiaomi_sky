@@ -41,8 +41,13 @@ BOARD_KERNEL_PAGESIZE := 4096
 BOARD_BOOT_HEADER_VERSION := 4
 BOARD_MKBOOTIMG_ARGS := --header_version $(BOARD_BOOT_HEADER_VERSION)
 BOARD_RAMDISK_USE_LZ4 := true
-TARGET_NEEDS_DTBOIMAGE := true
-BOARD_USES_QCOM_MERGE_DTBS_SCRIPT := true
+# The in-tree DTS is the CLO ravelin reference set: no sky/river board, no
+# m19_36_02_0a panel node, so a built-from-source DT brings up the kernel with
+# no display (black screen). The device's real DT ships in the stock firmware:
+# the base FDTs live in vendor_boot's dtb section, the board/panel overlays in
+# dtbo. Use those verbatim.
+BOARD_PREBUILT_DTBIMAGE_DIR := device/xiaomi/sky/prebuilt/dtbs
+BOARD_PREBUILT_DTBOIMAGE := device/xiaomi/sky/prebuilt/dtbo.img
 
 BOARD_KERNEL_CMDLINE := \
     disable_dma32=on
