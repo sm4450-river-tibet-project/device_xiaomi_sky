@@ -50,12 +50,7 @@ BOARD_PREBUILT_DTBIMAGE_DIR := device/xiaomi/sky/prebuilt/dtbs
 BOARD_PREBUILT_DTBOIMAGE := device/xiaomi/sky/prebuilt/dtbo.img
 
 BOARD_KERNEL_CMDLINE := \
-    disable_dma32=on \
-    hung_task_panic=1 \
-    softlockup_panic=1 \
-    ignore_loglevel \
-    initcall_debug \
-    bringup_paint
+    disable_dma32=on ignore_loglevel
 
 BOARD_BOOTCONFIG := \
     androidboot.hardware=qcom \
@@ -116,3 +111,14 @@ TARGET_SYSTEM_PROP += $(DEVICE_PATH)/configs/props/system.prop
 TARGET_VENDOR_PROP += $(DEVICE_PATH)/configs/props/vendor.prop
 
 -include vendor/lineage/config/BoardConfigReservedSize.mk
+
+# --- AVB: emit vbmeta.img + vbmeta_system.img, unsigned, verification off ---
+# The bootloader is unlocked and the images are self-built, so both vbmeta
+# images carry no signature (algorithm NONE) and set the hashtree/verification
+# disabled flags. That is the build-system equivalent of flashing an empty
+# vbmeta: the chain is present for the OTA payload, and nothing is verified.
+BOARD_AVB_ENABLE := true
+BOARD_AVB_ALGORITHM := NONE
+BOARD_AVB_MAKE_VBMETA_IMAGE_ARGS += --flags 2
+BOARD_AVB_MAKE_VBMETA_SYSTEM_IMAGE_ARGS += --flags 2
+BOARD_AVB_VBMETA_SYSTEM := system system_ext product
