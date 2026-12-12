@@ -128,11 +128,12 @@ TARGET_VENDOR_PROP += $(DEVICE_PATH)/configs/props/vendor.prop
 # equivalent of flashing an empty vbmeta: the chain is present for the OTA
 # payload, and nothing is verified.
 #
-# BOARD_AVB_ALGORITHM := NONE does NOT survive the build: build/make/core/
-# Makefile replaces it with SHA256_RSA4096 and the AOSP test key whenever
-# BOARD_AVB_KEY_PATH is unset. The images therefore ship signed with a public
-# key. With --flags 3 the bootloader skips verification entirely, so the key
-# never gets checked; set a real BOARD_AVB_KEY_PATH if that ever matters.
+# The key is named explicitly instead of relying on the build system default:
+# the default only covers the outer vbmeta, and soong's fsgen refuses to chain
+# vbmeta_system onto a keyless image ("No key found for chained avb partition")
+# before the build even starts. It is the public AOSP test key, which is fine:
+# --flags 3 makes the bootloader skip verification, so the signature is never
+# checked. Point both at a real key if that ever changes.
 #
 # --flags 3, not 2: bit0 disables dm-verity (HASHTREE_DISABLED), bit1 tells the
 # bootloader not to verify (VERIFICATION_DISABLED). An unsigned image must set
@@ -142,14 +143,14 @@ TARGET_VENDOR_PROP += $(DEVICE_PATH)/configs/props/vendor.prop
 # reason a slot gets marked unbootable -- that path is LoadImageAndAuthVB2()
 # returning Not Found after GetHandleInfo reports no media.
 BOARD_AVB_ENABLE := true
-BOARD_AVB_ALGORITHM := NONE
+BOARD_AVB_KEY_PATH := external/avb/test/data/testkey_rsa4096.pem
+BOARD_AVB_ALGORITHM := SHA256_RSA4096
 BOARD_AVB_MAKE_VBMETA_IMAGE_ARGS += --flags 3
 
-# vbmeta_system must follow the same policy as the outer vbmeta. Signing it with
-# SHA256_RSA2048 while the outer image says "verify nothing" is contradictory:
-# the inner descriptors are then protected by a public AOSP test key that ABL
-# will not trust, which is what produced OK_NOT_SIGNED in the bootloader log.
-# An unlocked, self-built device gets NONE on both levels and flags 3 on both.
+# vbmeta_system follows the same policy as the outer vbmeta: same test key,
+# same algorithm, flags 3. The key is irrelevant to ABL here because the flags
+# tell it not to verify, but soong needs it to chain the partition at all.
 BOARD_AVB_VBMETA_SYSTEM := system system_ext product
-BOARD_AVB_VBMETA_SYSTEM_ALGORITHM := NONE
+BOARD_AVB_VBMETA_SYSTEM_KEY_PATH := external/avb/test/data/testkey_rsa4096.pem
+BOARD_AVB_VBMETA_SYSTEM_ALGORITHM := SHA256_RSA4096
 BOARD_AVB_MAKE_VBMETA_SYSTEM_IMAGE_ARGS += --flags 3
