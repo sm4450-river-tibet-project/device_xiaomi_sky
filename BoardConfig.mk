@@ -113,11 +113,17 @@ TARGET_VENDOR_PROP += $(DEVICE_PATH)/configs/props/vendor.prop
 
 -include vendor/lineage/config/BoardConfigReservedSize.mk
 
-# --- AVB: emit vbmeta.img + vbmeta_system.img, unsigned, verification off ---
+# --- AVB: emit vbmeta.img + vbmeta_system.img, verification off ---
 # The bootloader is unlocked and the images are self-built, so both vbmeta
-# images carry no signature (algorithm NONE) and set the hashtree/verification
-# disabled flags. That is the build-system equivalent of flashing an empty
-# vbmeta: the chain is present for the OTA payload, and nothing is verified.
+# images set the hashtree/verification disabled flags. That is the build-system
+# equivalent of flashing an empty vbmeta: the chain is present for the OTA
+# payload, and nothing is verified.
+#
+# BOARD_AVB_ALGORITHM := NONE does NOT survive the build: build/make/core/
+# Makefile replaces it with SHA256_RSA4096 and the AOSP test key whenever
+# BOARD_AVB_KEY_PATH is unset. The images therefore ship signed with a public
+# key. With --flags 3 the bootloader skips verification entirely, so the key
+# never gets checked; set a real BOARD_AVB_KEY_PATH if that ever matters.
 #
 # --flags 3, not 2: bit0 disables dm-verity (HASHTREE_DISABLED), bit1 tells the
 # bootloader not to verify (VERIFICATION_DISABLED). An unsigned image must set
