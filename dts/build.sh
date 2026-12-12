@@ -69,3 +69,7 @@ python3 "$HERE/pack_dtbo.py" "$O/dtbo.img" "${DTBOS[@]}"
 cp "$O/dtbo.img" "$ROOT/prebuilt/dtbo.img"
 
 ls -l "$ROOT/prebuilt/dtbs/sky.dtb" "$ROOT/prebuilt/dtbo.img" | awk '{printf "  %10s  %s\n", $5, $9}'
+
+echo "== source fingerprint =="
+( cd "$HERE" && find . -type f \( -name '*.dts' -o -name '*.dtsi' -o -name '*.dtso' \) | LC_ALL=C sort | while read f; do printf '%s ' "$f"; tr -d '\r' < "$f" | sha256sum; done ) | sha256sum | cut -d' ' -f1 > "$ROOT/prebuilt/.dts-stamp"
+cat "$ROOT/prebuilt/.dts-stamp"
