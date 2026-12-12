@@ -47,6 +47,13 @@
 
 #include "camera-sky.dtsi"
 
+/*
+ * Camera pin states + LDOB15: the labels the dtbo overlays resolve through
+ * __fixups__. Without them ufdt refuses to apply any overlay and ABL drops to
+ * fastboot. Restored from the stock DTB; see the file header.
+ */
+#include "sky-cam-pinctrl.dtsi"
+
 /* IPA: ravelin has no ipa node; taken from waipio with label remapping. */
 #include "sky-ipa.dtsi"
 

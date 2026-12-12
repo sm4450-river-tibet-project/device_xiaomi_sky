@@ -19,13 +19,20 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 if command -v cygpath >/dev/null 2>&1; then HERE="$(cygpath -m "$HERE")"; fi
 ROOT="$(dirname "$HERE")"
 
-K="${K:-$ROOT/../../kernel/xiaomi/sky}"
-D="${D:-$ROOT/../../kernel/xiaomi/sky-devicetrees}"
-T="${T:-$ROOT/../../kernel/xiaomi/sky/techpack}"
-O="${O:-${TMPDIR:-/tmp}/sky-dtb-build}"
+# Repo layout: device/xiaomi/sky -> ../../../kernel/xiaomi/*.  Override K/D/T/O
+# to build from a non-repo checkout (the local fk/ trees, for example).
+K="${K:-$ROOT/../../../kernel/xiaomi/sky}"
+D="${D:-$ROOT/../../../kernel/xiaomi/sky-devicetrees}"
+T="${T:-$D}"
+if command -v cygpath >/dev/null 2>&1; then
+	# /tmp is not a path a native gcc can open.
+	O="${O:-$(cygpath -m "${TMPDIR:-/tmp}")/sky-dtb-build}"
+else
+	O="${O:-${TMPDIR:-/tmp}/sky-dtb-build}"
+fi
 DTC="${DTC:-dtc}"
 
-CAM_BIND="${CAM_BIND:-$ROOT/../../kernel/xiaomi/sky/techpack/camera/include}"
+CAM_BIND="${CAM_BIND:-$ROOT/../../../kernel/xiaomi/sky/techpack/camera/include}"
 AUD_BIND="${AUD_BIND:-$ROOT/../../kernel/xiaomi/sky/techpack/audio/include}"
 
 mkdir -p "$O"

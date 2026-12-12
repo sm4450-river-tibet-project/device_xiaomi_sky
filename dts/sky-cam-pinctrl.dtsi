@@ -1,0 +1,176 @@
+// SPDX-License-Identifier: BSD-3-Clause
+/*
+ * Camera pin states and the LDOB15 regulator, restored from the stock sky.dtb.
+ *
+ * The stock dtbo image (and ours, which is rebuilt from the same overlays)
+ * carries __fixups__ entries for these labels.  ufdt resolves them against the
+ * base DTB before applying a single fragment and aborts the boot when one is
+ * missing:  "ApplyOverlay: ufdt apply overlay failed" / "Error: Dtb overlay
+ * failed".  The nodes disappeared from our base together with the stock camera
+ * sensor dtsi during bring-up, so they are restored here verbatim: bodies
+ * unchanged, phandles stripped, node names equal to the overlay fixup symbols.
+ */
+
+&tlmm {
+	cam_sensor_active_rst0: cam_sensor_active_rst0 {
+
+		mux {
+			function = "gpio";
+			pins = "gpio40";
+		};
+
+		config {
+			drive-strength = <0x02>;
+			bias-disable;
+			pins = "gpio40";
+		};
+	};
+
+	cam_sensor_active_rst2: cam_sensor_active_rst2 {
+
+		mux {
+			function = "gpio";
+			pins = "gpio42";
+		};
+
+		config {
+			drive-strength = <0x02>;
+			bias-disable;
+			pins = "gpio42";
+		};
+	};
+
+	cam_sensor_mclk0_active: cam_sensor_mclk0_active {
+
+		mux {
+			function = "cam_mclk";
+			pins = "gpio36";
+		};
+
+		config {
+			drive-strength = <0x06>;
+			bias-disable;
+			pins = "gpio36";
+		};
+	};
+
+	cam_sensor_mclk0_suspend: cam_sensor_mclk0_suspend {
+
+		mux {
+			function = "cam_mclk";
+			pins = "gpio36";
+		};
+
+		config {
+			drive-strength = <0x06>;
+			bias-pull-down;
+			pins = "gpio36";
+		};
+	};
+
+	cam_sensor_mclk2_active: cam_sensor_mclk2_active {
+
+		mux {
+			function = "cam_mclk";
+			pins = "gpio38";
+		};
+
+		config {
+			drive-strength = <0x06>;
+			bias-disable;
+			pins = "gpio38";
+		};
+	};
+
+	cam_sensor_mclk2_suspend: cam_sensor_mclk2_suspend {
+
+		mux {
+			function = "cam_mclk";
+			pins = "gpio38";
+		};
+
+		config {
+			drive-strength = <0x06>;
+			bias-pull-down;
+			pins = "gpio38";
+		};
+	};
+
+	cam_sensor_mclk3_active: cam_sensor_mclk3_active {
+
+		mux {
+			function = "cam_mclk";
+			pins = "gpio39";
+		};
+
+		config {
+			drive-strength = <0x06>;
+			bias-disable;
+			pins = "gpio39";
+		};
+	};
+
+	cam_sensor_mclk3_suspend: cam_sensor_mclk3_suspend {
+
+		mux {
+			function = "cam_mclk";
+			pins = "gpio39";
+		};
+
+		config {
+			drive-strength = <0x06>;
+			bias-pull-down;
+			pins = "gpio39";
+		};
+	};
+
+	cam_sensor_suspend_rst0: cam_sensor_suspend_rst0 {
+
+		mux {
+			function = "gpio";
+			pins = "gpio40";
+		};
+
+		config {
+			output-low;
+			drive-strength = <0x02>;
+			bias-pull-down;
+			pins = "gpio40";
+		};
+	};
+
+	cam_sensor_suspend_rst2: cam_sensor_suspend_rst2 {
+
+		mux {
+			function = "gpio";
+			pins = "gpio42";
+		};
+
+		config {
+			output-low;
+			drive-strength = <0x02>;
+			bias-pull-down;
+			pins = "gpio42";
+		};
+	};
+};
+
+&{/soc/rsc@17a00000/drv@2} {
+	rpmh-regulator-ldob15 {
+		compatible = "qcom,rpmh-vrm-regulator";
+		qcom,resource-name = "ldob15";
+		qcom,regulator-type = "pmic5-ldo";
+		qcom,supported-modes = <0x02 0x04>;
+		qcom,mode-threshold-currents = <0x00 0x7530>;
+		qcom,disable-mode = <0x02>;
+
+		L15B: regulator-pm6450-l15 {
+			regulator-name = "pm6450_l15";
+			qcom,set = <0x03>;
+			regulator-min-microvolt = <0xf4240>;
+			regulator-max-microvolt = <0x13e5c0>;
+			qcom,init-voltage = <0x118c30>;
+			qcom,init-mode = <0x04>;
+		};
+	};
+};
