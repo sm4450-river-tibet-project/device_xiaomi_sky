@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/*
+ * Xiaomi sky (SM4450) 4GB board configuration.
+ *
+ * Sky is the 4GB DDR variant (stock dtbo board-id 0x600 is the "4GB DDR"
+ * entry), so it takes the same low-memory profile as ravelin-4gb: gunyah
+ * trusted-VM services and the non-secure display carveouts stay off.
+ *
+ * The stock sky.dtb agrees — every one of these nodes carries
+ * status = "disabled" there too:
+ *
+ *   trust_ui_vm_mem / _qrtr / _vblk0_ring / _swiotlb
+ *   non_secure_display_dma_buf / _memory
+ *   gh-secure-vm-loader@0, qrtr-gunyah
+ *   qcom,dma-heaps/qcom,display
+ *
+ * Bringing them up would reserve memory a 4GB board does not have.
+ */
+
+#include "ravelin-low-memory.dtsi"
+
+/*
+ * The dma-heap entries carry no labels in this tree, so they are addressed by
+ * path. Stock sky disables only qcom,display; the ravelin reference leaves it
+ * enabled, so it is shut off here. qcom,audio_ml stays enabled — stock keeps
+ * it on, and disabling it would drop a heap the audio stack expects.
+ */
+&{/soc/qcom,dma-heaps/qcom,display} {
+	status = "disabled";
+};

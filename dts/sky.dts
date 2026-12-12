@@ -1,0 +1,78 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/*
+ * Xiaomi sky / river (SM4450, parrot-ravelin) — LineageOS 24.0
+ *
+ * Board layer for the merged base DTB. Structure follows the AOSP DTO split:
+ * the SoC and its techpacks are the main DT (an API surface for overlays),
+ * while genuinely board-specific fragments — panels, touch, PMIC, WLAN —
+ * stay in dtbo.img. That is also how the stock firmware divides them.
+ *
+ * Main DT contents:
+ *   ravelin.dtsi            SoC: CPU, GPU, interconnect, SMMU, PMIC, reserved mem
+ *   ravelin-sde-common.dtsi display controllers (mdss_mdp, dsi ctrl/phy, rotator)
+ *   techpacks               camera, audio; video via its own dtsi
+ *
+ * Overlay contents (dtbo.img, not this file):
+ *   panel definitions, touch, WLAN, PMIC board tweaks, thermal
+ */
+
+/dts-v1/;
+
+#include "ravelin.dtsi"
+
+/*
+ * ravelin-sde.dtsi pulls in ravelin-sde-common.dtsi itself (mdss_mdp, dsi
+ * ctrl/phy) and adds sde_rscc plus the platform-supply-entry node, so it
+ * replaces the -common include rather than sitting alongside it.
+ */
+#include "ravelin-sde.dtsi"
+
+/* Video: msm_vidc@aa00000. Needs &video_mem from the carveout map. */
+#include "ravelin-vidc.dtsi"
+
+/*
+ * Audio: waipio-audio.dtsi is the SoC base — it declares spf_core_platform,
+ * lpass_cdc with its five macros (va/tx/rx/wsa/wsa2), lpi_tlmm and sound.
+ * This is the same split as stock: base carries the nodes, the board overlay
+ * carries SWR/mic/headset wiring. The board overlay (ravelin-audio-qrd) is
+ * not included here because it is genuinely dtbo material, and it also needs
+ * bindings/qcom,lpass-cdc-clk-rsc.h which this audio-kernel generation does
+ * not ship.
+ *
+ * sky-audio-glue.dtsi must come first: the audio base patches a label
+ * (&remoteproc_adsp_glink) that ravelin spells differently (&glink_edge).
+ */
+#include "sky-audio-glue.dtsi"
+#include "waipio-audio.dtsi"
+
+#include "camera-sky.dtsi"
+
+/* IPA: ravelin has no ipa node; taken from waipio with label remapping. */
+#include "sky-ipa.dtsi"
+
+/* LX7 camera ICP: no published source. Recovered from the stock DTB. */
+#include "cam-lx7.dtsi"
+
+/* Sky's own carveout map — the ravelin reference describes the IDP board. */
+#include "sky-reserved-memory.dtsi"
+
+/* 4GB board profile: gunyah VM services and display carveouts stay off. */
+#include "sky-low-memory.dtsi"
+
+/ {
+	model = "Xiaomi Sky 4GB";
+	compatible = "qcom,ravelin";
+
+	/* Stock base carries msm-id 0x238 / board-id 0x600 (4GB DDR variant). */
+	qcom,msm-id = <0x238 0x10000>;
+	qcom,board-id = <0x00 0x600>;
+
+	chosen {
+		/*
+		 * Deliberately empty. The stock DTB had a framebuffer@b8000000
+		 * node here pointing at the bootloader splash. That node
+		 * overlapped splash_region and caused clear_page oopses during
+		 * bring-up, so it stays out of the source tree.
+		 */
+	};
+};

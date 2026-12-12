@@ -1,0 +1,66 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/*
+ * Xiaomi sky (SM4450) reserved-memory geometry.
+ *
+ * The ravelin reference (ravelin-reserved-memory.dtsi) describes the Qualcomm
+ * IDP board. Sky's bootloader published a different carveout map, so the four
+ * regions below are moved to the addresses the stock sky.dtb uses:
+ *
+ *   region              ravelin reference        stock sky
+ *   hyp_region          0x83600000 +0x0e000000   0x80000000 +0x00600000
+ *   adsp_region         +0x02100000              +0x02900000
+ *   ipa_fw_region       0x89400000              0x89c00000
+ *   ipa_gsi_region      0x89410000              0x89c10000
+ *   gpu_microcode       0x8941a000              0x89c1a000
+ *
+ * hyp_region1 and pvm_fw_region exist only in the reference map and are
+ * dropped, matching stock. Getting hyp_region wrong is not cosmetic: Linux
+ * would treat the hypervisor's own carveout as free RAM and allocate over it.
+ *
+ * Geometry taken from the stock sky.dtb, which is the map that actually boots
+ * on this device.
+ */
+
+/delete-node/ &hyp_mem;
+/delete-node/ &hyp_mem1;
+/delete-node/ &pvm_fw_mem;
+/delete-node/ &adsp_mem;
+/delete-node/ &ipa_fw_mem;
+/delete-node/ &ipa_gsi_mem;
+/delete-node/ &gpu_microcode_mem;
+/delete-node/ &mpss_mem;
+
+&reserved_memory {
+	/* 0x80000000..0x80600000, immediately below xbl_dtlog */
+	hyp_mem: hyp_region@80000000 {
+		no-map;
+		reg = <0x0 0x80000000 0x0 0x600000>;
+	};
+
+	/* 0x87300000..0x89c00000; 8 MB larger than the reference */
+	adsp_mem: adsp_region@87300000 {
+		no-map;
+		reg = <0x0 0x87300000 0x0 0x2900000>;
+	};
+
+	ipa_fw_mem: ipa_fw_region@89c00000 {
+		no-map;
+		reg = <0x0 0x89c00000 0x0 0x10000>;
+	};
+
+	ipa_gsi_mem: ipa_gsi_region@89c10000 {
+		no-map;
+		reg = <0x0 0x89c10000 0x0 0xa000>;
+	};
+
+	gpu_microcode_mem: gpu_microcode_region@89c1a000 {
+		no-map;
+		reg = <0x0 0x89c1a000 0x0 0x2000>;
+	};
+
+	/* 0x8a000000..0x97700000; 3 MB smaller than the reference */
+	mpss_mem: mpss_region@8a000000 {
+		no-map;
+		reg = <0x0 0x8a000000 0x0 0xd700000>;
+	};
+};

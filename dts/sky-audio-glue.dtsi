@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/*
+ * Xiaomi sky (SM4450) audio glue.
+ *
+ * waipio-audio.dtsi patches &remoteproc_adsp_glink, which is the label the
+ * waipio SoC tree gives the ADSP GLINK edge. Ravelin declares the same node
+ * under the label `glink_edge`, inside adsp_pas: remoteproc-adsp@03000000
+ * (ravelin.dtsi:2164, qcom,remote-pid = <2>, transport = "smem").
+ *
+ * Rather than rename the label in the vendor tree, attach the expected label
+ * to the existing node so both names resolve to one node — the same thing
+ * ravelin.dtsi would have done had it shipped alongside waipio's audio dtsi.
+ */
+
+&glink_edge {
+	remoteproc_adsp_glink: glink-edge {
+	};
+};

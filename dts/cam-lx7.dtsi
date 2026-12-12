@@ -1,0 +1,39 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/*
+ * Xiaomi sky (SM4450) camera ICP core: LX7.
+ *
+ * The newest public camera-devicetree branch (camera-kernel.lnx.9.0.r2-rel)
+ * predates LX7 silicon and contains no reference to it anywhere. This node
+ * is recovered from the stock sky.dtb so the camera stack can bind cam_icp
+ * (__symbols__: cam_icp = "/soc/qcom,lx7").
+ */
+
+&soc {
+	qcom,lx7 {
+			status = "ok";
+			cam_hw_pid = <0x0b>;
+			qos-val = <0xa0a>;
+			ubwc-bps-write-cfg = <0x61cf 0x61ef>;
+			ubwc-bps-fetch-cfg = <0x6173 0x617b>;
+			ubwc-ipe-write-cfg = <0x61cf 0x61ef>;
+			ubwc-ipe-fetch-cfg = <0x6173 0x617b>;
+			fw_name = "CAMERA_ICP";
+			clock-control-debugfs = "true";
+			src-clock-name = "icp_clk_src";
+			nrt-device;
+			clock-cntl-level = "lowsvs", "svs", "svs_l1", "nominal", "turbo";
+			clock-rates = <0x17d78400 0x00 0x1c9c3800 0x00 0x23c34600 0x00 0x23c34600 0x00 0x23c34600 0x00>;
+			clocks = <&camcc 0x1f &camcc 0x1e>;
+			clock-names = "icp_clk_src", "icp_clk";
+			memory-region = <&camera_mem>;
+			camss-supply = <&cam_cc_camss_top_gdsc>;
+			regulator-names = "camss";
+			interrupts = <0x00 0x1cf 0x01>;
+			interrupt-names = "lx7";
+			reg-cam-base = <0x1000 0x1800 0x4000>;
+			reg-names = "lx7_csr", "lx7_cirq", "lx7_wd0";
+			reg = <0xac01000 0x400 0xac01800 0x400 0xac04000 0x1000>;
+			compatible = "qcom,cam-lx7";
+			cell-index = <0x00>;
+		};
+};
