@@ -122,39 +122,32 @@ TARGET_VENDOR_PROP += $(DEVICE_PATH)/configs/props/vendor.prop
 
 -include vendor/lineage/config/BoardConfigReservedSize.mk
 
-# --- AVB: emit vbmeta.img + vbmeta_system.img, verification off ---
-# The bootloader is unlocked and the images are self-built, so both vbmeta
-# images set the hashtree/verification disabled flags. That is the build-system
-# equivalent of flashing an empty vbmeta: the chain is present for the OTA
-# payload, and nothing is verified.
+# --- AVB: emit vbmeta.img + vbmeta_system.img, stock flag policy (0) ---
+# Both vbmetas are built with flags 0, matching stock: the device's own
+# vbmeta_b reports "Flags: 0" and both of its chain descriptors are 0.
 #
-# The key is named explicitly instead of relying on the build system default:
-# the default only covers the outer vbmeta, and soong's fsgen refuses to chain
+# vbmeta_system MUST be 0: libavb hard-rejects a *chained* vbmeta whose header
+# flags are non-zero ("chained vbmeta image has non-zero flags" -> invalid
+# metadata), so flags 3 on it made every chain load fail outright.
+#
+# The outer vbmeta must carry its hash descriptors. A "blanked" descriptor-less
+# vbmeta is exactly what marks the slot unbootable: ABL uses the boot/recovery/
+# dtbo/vendor_boot hash descriptors to size those images, and without them
+# LoadImageAndAuthVB2() returns Not Found -> "No bootable slots found" ->
+# red screen -> fastboot. Verification being merely *rejected* is not fatal on
+# an unlocked bootloader (soft error, orange state, boot continues).
+#
+# The key is named explicitly because soong's fsgen refuses to chain
 # vbmeta_system onto a keyless image ("No key found for chained avb partition")
-# before the build even starts. It is the public AOSP test key, which is fine:
-# --flags 3 makes the bootloader skip verification, so the signature is never
-# checked. Point both at a real key if that ever changes.
-#
-# --flags 3, not 2: bit0 disables dm-verity (HASHTREE_DISABLED), bit1 tells the
-# bootloader not to verify (VERIFICATION_DISABLED). An unsigned image must set
-# both; the stock vbmeta.img on this device is 0x3 and we should match it.
-# Note: the "vbmeta_b: Error verifying vbmeta image: OK_NOT_SIGNED" line in the
-# ABL log is a *soft* result (verification was already permitted), not the
-# reason a slot gets marked unbootable -- that path is LoadImageAndAuthVB2()
-# returning Not Found after GetHandleInfo reports no media.
+# before the build starts. It is the public AOSP test key; an unlocked
+# bootloader treats the key mismatch as a soft error.
 BOARD_AVB_ENABLE := true
 BOARD_AVB_KEY_PATH := external/avb/test/data/testkey_rsa4096.pem
 BOARD_AVB_ALGORITHM := SHA256_RSA4096
-BOARD_AVB_MAKE_VBMETA_IMAGE_ARGS += --flags 3
 
-# vbmeta_system follows the same policy as the outer vbmeta: same test key,
-# same algorithm, flags 3. The key is irrelevant to ABL here because the flags
-# tell it not to verify, but soong needs it to chain the partition at all.
 BOARD_AVB_VBMETA_SYSTEM := system system_ext product
 BOARD_AVB_VBMETA_SYSTEM_KEY_PATH := external/avb/test/data/testkey_rsa4096.pem
 BOARD_AVB_VBMETA_SYSTEM_ALGORITHM := SHA256_RSA4096
-# soong also requires one for the chain. 2 keeps it off the outer image's slot;
-# the value is inert while --flags 3 skips verification, but it must exist.
+# 2 keeps it off the outer image's rollback slot, matching stock.
 BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX := $(PLATFORM_SECURITY_PATCH_TIMESTAMP)
 BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX_LOCATION := 2
-BOARD_AVB_MAKE_VBMETA_SYSTEM_IMAGE_ARGS += --flags 3
