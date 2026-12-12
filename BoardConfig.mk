@@ -41,11 +41,10 @@ BOARD_KERNEL_PAGESIZE := 4096
 BOARD_BOOT_HEADER_VERSION := 4
 BOARD_MKBOOTIMG_ARGS := --header_version $(BOARD_BOOT_HEADER_VERSION)
 BOARD_RAMDISK_USE_LZ4 := true
-# The in-tree DTS is the CLO ravelin reference set: no sky/river board, no
-# m19_36_02_0a panel node, so a built-from-source DT brings up the kernel with
-# no display (black screen). The device's real DT ships in the stock firmware:
-# the base FDTs live in vendor_boot's dtb section, the board/panel overlays in
-# dtbo. Use those verbatim.
+# The device tree is built from dts/ by `bash dts/build.sh`; the generated
+# sky.dtb and dtbo.img are committed under prebuilt/ so the ROM build needs no
+# extra tooling. The stock DT is kept at prebuilt/dtbs/sky.dtb.orig for
+# comparison. Source layout and the one spliced node are documented in dts/.
 BOARD_PREBUILT_DTBIMAGE_DIR := device/xiaomi/sky/prebuilt/dtbs
 BOARD_PREBUILT_DTBOIMAGE := device/xiaomi/sky/prebuilt/dtbo.img
 
