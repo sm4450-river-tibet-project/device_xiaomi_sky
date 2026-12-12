@@ -130,9 +130,12 @@ TARGET_VENDOR_PROP += $(DEVICE_PATH)/configs/props/vendor.prop
 BOARD_AVB_ENABLE := true
 BOARD_AVB_ALGORITHM := NONE
 BOARD_AVB_MAKE_VBMETA_IMAGE_ARGS += --flags 3
-BOARD_AVB_MAKE_VBMETA_SYSTEM_IMAGE_ARGS += --flags 3
+
+# vbmeta_system must follow the same policy as the outer vbmeta. Signing it with
+# SHA256_RSA2048 while the outer image says "verify nothing" is contradictory:
+# the inner descriptors are then protected by a public AOSP test key that ABL
+# will not trust, which is what produced OK_NOT_SIGNED in the bootloader log.
+# An unlocked, self-built device gets NONE on both levels and flags 3 on both.
 BOARD_AVB_VBMETA_SYSTEM := system system_ext product
-BOARD_AVB_VBMETA_SYSTEM_ALGORITHM := SHA256_RSA2048
-BOARD_AVB_VBMETA_SYSTEM_KEY_PATH := external/avb/test/data/testkey_rsa2048.pem
-BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX := 0
-BOARD_AVB_VBMETA_SYSTEM_ROLLBACK_INDEX_LOCATION := 2
+BOARD_AVB_VBMETA_SYSTEM_ALGORITHM := NONE
+BOARD_AVB_MAKE_VBMETA_SYSTEM_IMAGE_ARGS += --flags 3
