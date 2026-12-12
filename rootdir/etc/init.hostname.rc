@@ -1,0 +1,21 @@
+#
+# Copyright (C) 2026 The LineageOS Project
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+
+# adbd names an interactive shell after the kernel hostname, and only falls
+# back to ro.product.device when that hostname is "localhost"
+# (GetHostName() in packages/modules/adb daemon/shell_service.cpp). AOSP's
+# rootdir/init.rc pins it to localhost in its own "on boot" block, so this
+# file -- parsed after init.rc -- has to override it.
+#
+# The build keeps identifying as sky (PRODUCT_DEVICE, device/xiaomi/sky, OTA
+# assert), but the hardware is river and `adb shell` should say so:
+#
+#     river:/ $
+#
+# AOSP order: the first "on boot" action registered wins the queue position,
+# so recording a second "on boot" here runs strictly after init.rc's line.
+on boot
+    hostname river

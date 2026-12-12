@@ -14,3 +14,7 @@ $(call inherit-product, device/xiaomi/sm4450-common/common.mk)
 # Device-specific props
 PRODUCT_PROPERTY_OVERRIDES += \
     ro.sf.lcd_density=440
+
+# adb shell identity (see rootdir/etc/init.hostname.rc for the why)
+PRODUCT_COPY_FILES += \
+    device/xiaomi/sky/rootdir/etc/init.hostname.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/init.hostname.rc
